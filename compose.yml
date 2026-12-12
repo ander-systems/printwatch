@@ -1,0 +1,52 @@
+# Printwatch – Live-Dashboard für den 3D-Drucker · ander.systems
+#
+# Start:   cp .env.example .env   (ADMIN_PASSWORD setzen)
+#          docker compose up -d
+# Dann:    http://<server-ip>:8080/setup → Bambu-Konto verbinden, IP des Druckers eintragen
+#
+# Image:   Ist es in der Registry veröffentlicht, wird es gezogen. Sonst baut Compose es
+#          aus diesem Ordner (Dockerfile) – es muss nichts hochgeladen werden.
+
+name: printwatch
+
+services:
+  printwatch:
+    image: ${IMAGE:-ghcr.io/ander-systems/printwatch}:${VERSION:-0.2}
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-0.2}
+    container_name: printwatch
+    restart: unless-stopped
+
+    ports:
+      - "${PORT:-8080}:8080"
+
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD in der .env setzen – damit ist /setup geschützt}
+      PRINTER_TYPE: ${PRINTER_TYPE:-bambu}
+      PRINTER_NAME: ${PRINTER_NAME:-}
+      PRINTER_MODEL: ${PRINTER_MODEL:-}
+      PRINTER_HOST: ${PRINTER_HOST:-}
+      PRINTER_SERIAL: ${PRINTER_SERIAL:-}
+      PRINTER_CODE: ${PRINTER_CODE:-}
+      PRINTER_API_KEY: ${PRINTER_API_KEY:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+
+    volumes:
+      - printwatch-data:/data   # Verlauf, Einrichtung, Bambu-Token
+
+    # Härtung nach dem ander.systems Blueprint
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+    # Logs begrenzen, damit die Platte nicht vollläuft
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+volumes:
+  printwatch-data:

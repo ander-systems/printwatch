@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#15181D">
+  <title>{{t.setup}} · {{name}}</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="ander.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="setup.js"></script>
+</head>
+<body class="with-splash" data-i18n="{{i18n}}">
+  <!-- Startanimation (nur Apps): Layer-A baut sich auf, dann blendet die Fläche aus. Siehe BLUEPRINT.md -->
+  <div class="splash" aria-hidden="true">
+    <svg class="splash-mark" viewBox="0 0 120 120"><rect class="l7" x="50" y="20" width="20" height="6" rx="3" fill="#9FD3F5"/><rect class="l6" x="44" y="30" width="32" height="6" rx="3" fill="#F2F4F7"/><rect class="l5" x="38" y="40" width="16" height="6" rx="3" fill="#F2F4F7"/><rect class="l5" x="66" y="40" width="16" height="6" rx="3" fill="#F2F4F7"/><rect class="l4" x="32" y="50" width="18" height="6" rx="3" fill="#F2F4F7"/><rect class="l4" x="70" y="50" width="18" height="6" rx="3" fill="#F2F4F7"/><rect class="l3" x="26" y="60" width="68" height="6" rx="3" fill="#F2F4F7"/><rect class="l2" x="20" y="70" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l2" x="78" y="70" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l1" x="14" y="80" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l1" x="84" y="80" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l0" x="8" y="90" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l0" x="90" y="90" width="22" height="6" rx="3" fill="#F2F4F7"/></svg>
+    <span class="splash-name">{{name}}</span>
+  </div>
+  <a class="skip" href="#main">{{t.skip}}</a>
+
+  <header class="top">
+    <div class="capsule">
+      <a class="brand" href="/"><img src="favicon.svg" alt="" width="24" height="24">{{name}}</a>
+      <nav aria-label="Main">
+        <a href="/">{{t.live}}</a>
+        <a href="/setup" aria-current="page">{{t.setup}}</a>
+      </nav>
+      <button class="pill pill--ghost" type="button" data-signout hidden>{{t.setup.signout}}</button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="head">
+      <span class="eyebrow rise">{{t.setup.eyebrow}}</span>
+      <h1 class="rise d1">{{t.setup.title}}</h1>
+      <p class="lead rise d2">{{t.setup.lead}}</p>
+    </div>
+
+    <div class="card rise d3" data-view="locked" hidden><p>{{t.setup.locked}}</p></div>
+
+    <form class="card form rise d3" data-view="login" data-form="login" hidden>
+      <label class="field">{{t.setup.password}}<input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="actions"><button class="btn" type="submit">{{t.setup.signin}}</button><span class="msg" data-msg></span></div>
+    </form>
+
+    <div class="setup" data-view="main" hidden>
+      <section class="card form" aria-labelledby="h-account">
+        <h3 id="h-account">{{t.setup.account}}</h3>
+        <p>{{t.setup.accountText}}</p>
+
+        <div class="connected" data-cloud-on hidden>
+          <span class="tag"><span class="dot"></span>{{t.setup.connectedAs}} <b data-k="email"></b></span>
+          <button class="btn btn--ghost" type="button" data-cloud-logout>{{t.setup.disconnect}}</button>
+        </div>
+
+        <form class="form" data-form="cloud" data-cloud-off>
+          <div class="grid2">
+            <label class="field">{{t.setup.email}}<input name="email" type="email" autocomplete="username" required></label>
+            <label class="field">{{t.setup.bambuPassword}}<input name="password" type="password" autocomplete="current-password" required></label>
+          </div>
+          <label class="field field--short">{{t.setup.region}}
+            <select name="region"><option value="global">{{t.setup.region.global}}</option><option value="china">{{t.setup.region.china}}</option></select>
+          </label>
+          <div class="actions"><button class="btn" type="submit">{{t.setup.connect}}</button><span class="msg" data-msg></span></div>
+        </form>
+
+        <form class="form" data-form="code" hidden>
+          <p class="hint" data-k="codeText"></p>
+          <label class="field field--short">{{t.setup.code}}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+          <div class="actions"><button class="btn" type="submit">{{t.setup.confirm}}</button><span class="msg" data-msg></span></div>
+        </form>
+      </section>
+
+      <form class="card form" data-form="printer" aria-labelledby="h-printer">
+        <h3 id="h-printer">{{t.setup.printer}}</h3>
+        <p>{{t.setup.printerText}}</p>
+        <label class="field" data-devices hidden>{{t.setup.pick}}
+          <select name="device"></select>
+        </label>
+        <div class="grid2">
+          <label class="field">{{t.setup.ip}}<input name="host" placeholder="192.168.1.50" autocomplete="off"></label>
+          <label class="field">{{t.setup.displayName}}<input name="name" placeholder="Bambu Lab A1" maxlength="60" autocomplete="off"></label>
+          <label class="field">{{t.setup.serial}}<input name="serial" class="mono-input" autocomplete="off" spellcheck="false"></label>
+          <label class="field">{{t.setup.accessCode}}<input name="code" class="mono-input" autocomplete="off" spellcheck="false"><span class="hint" data-k="codeHint"></span></label>
+        </div>
+        <dl class="kv"><dt>{{t.setup.connection}}</dt><dd data-k="connection">–</dd></dl>
+        <div class="actions"><button class="btn" type="submit">{{t.setup.save}}</button><span class="msg" data-msg></span></div>
+      </form>
+
+      <section class="card" aria-labelledby="h-files">
+        <div class="files-head">
+          <div><h3 id="h-files">{{t.files}}</h3><p>{{t.files.text}}</p></div>
+          <button class="btn btn--ghost" type="button" data-files-load>{{t.files.load}}</button>
+        </div>
+        <p class="msg" data-files-msg></p>
+        <div class="files-wrap">
+          <table class="table" data-files hidden>
+            <thead><tr><th>{{t.file}}</th><th>{{t.files.size}}</th><th>{{t.files.date}}</th><th><span class="visually-hidden">{{t.files.download}}</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>{{name}} {{version}}</span>
+    <span class="spacer"></span>
+    <a class="by" href="https://ander.systems" rel="noopener">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="50" y="20" width="20" height="6" rx="3" fill="#9FD3F5"/><rect x="44" y="30" width="32" height="6" rx="3" fill="#F2F4F7"/><rect x="38" y="40" width="16" height="6" rx="3" fill="#F2F4F7"/><rect x="66" y="40" width="16" height="6" rx="3" fill="#F2F4F7"/><rect x="32" y="50" width="18" height="6" rx="3" fill="#F2F4F7"/><rect x="70" y="50" width="18" height="6" rx="3" fill="#F2F4F7"/><rect x="26" y="60" width="68" height="6" rx="3" fill="#F2F4F7"/><rect x="20" y="70" width="22" height="6" rx="3" fill="#F2F4F7"/><rect x="78" y="70" width="22" height="6" rx="3" fill="#F2F4F7"/><rect x="14" y="80" width="22" height="6" rx="3" fill="#F2F4F7"/><rect x="84" y="80" width="22" height="6" rx="3" fill="#F2F4F7"/><rect x="8" y="90" width="22" height="6" rx="3" fill="#F2F4F7"/><rect x="90" y="90" width="22" height="6" rx="3" fill="#F2F4F7"/></svg>
+      <span>{{t.by}} <b>ander<i>.</i>systems</b></span>
+    </a>
+  </footer>
+</body>
+</html>

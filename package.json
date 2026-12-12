@@ -1,0 +1,20 @@
+{
+  "name": "printwatch",
+  "displayName": "Printwatch",
+  "version": "0.2.0",
+  "description": "A live dashboard for your 3D printer – self-hosted, in one container.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mqtt": "^5.16.1",
+    "basic-ftp": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

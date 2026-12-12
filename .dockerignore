@@ -1,0 +1,10 @@
+.git
+.env
+node_modules
+test
+*.md
+!README.md
+.github
+data
+compose.yml
+.env.example
