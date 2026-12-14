@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-fund --no-audit
 
 FROM node:22-alpine
-ARG VERSION=0.2.0
+ARG VERSION=0.3.0
 LABEL org.opencontainers.image.title="Printwatch" \
       org.opencontainers.image.description="A live dashboard for your 3D printer – self-hosted, in one container." \
       org.opencontainers.image.version="${VERSION}" \

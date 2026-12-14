@@ -11,11 +11,11 @@ name: printwatch
 
 services:
   printwatch:
-    image: ${IMAGE:-ghcr.io/ander-systems/printwatch}:${VERSION:-0.2}
+    image: ${IMAGE:-ghcr.io/ander-systems/printwatch}:${VERSION:-0.3}
     build:
       context: .
       args:
-        VERSION: ${VERSION:-0.2}
+        VERSION: ${VERSION:-0.3}
     container_name: printwatch
     restart: unless-stopped
 

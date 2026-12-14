@@ -2,7 +2,7 @@
 
 Neueste Version oben. Eine Zeile pro Änderung.
 
-## Unveröffentlicht
+## 0.3.0
 - Einrichtung neu: Druckertyp als Auswahl (Bambu Lab, Klipper, Demo), alles ohne `.env` einstellbar.
 - Drucker im Heimnetz suchen: findet Bambu Lab (Seriennummer und Modell aus dem Zertifikat) und Klipper/Moonraker.
 - „Verbindung testen“ vor dem Speichern, bei Bambu getrennt für LAN und Cloud.

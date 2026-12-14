@@ -1,4 +1,4 @@
-# Baut das Image bei jedem Versions-Tag (z. B. v0.2.0) und veröffentlicht es auf ghcr.io/<owner>/printwatch.
+# Baut das Image bei jedem Versions-Tag (z. B. v0.3.0) und veröffentlicht es auf ghcr.io/<owner>/printwatch.
 # Plattformen: amd64 (PC, NAS) und arm64 (Raspberry Pi). Vorher laufen die Tests.
 name: publish
 

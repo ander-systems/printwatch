@@ -1,7 +1,7 @@
 {
   "name": "printwatch",
   "displayName": "Printwatch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A live dashboard for your 3D printer – self-hosted, in one container.",
   "private": true,
   "type": "module",
