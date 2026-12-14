@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="{{lang}}">
+<html lang="{{lang}}" data-theme="{{theme}}" data-accent="{{accent}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#15181D">
+  <meta name="color-scheme" content="{{colorScheme}}">
+  <meta name="theme-color" content="{{themeColor}}">
   <title>{{t.setup}} · {{name}}</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,14 +46,75 @@
     </form>
 
     <div class="setup" data-view="main" hidden>
-      <section class="card form" aria-labelledby="h-account">
-        <h3 id="h-account">{{t.setup.account}}</h3>
+      <nav class="subnav" aria-label="{{t.setup}}">
+        <a href="#printer">{{t.setup.printer}}</a>
+        <a href="#account" data-only="bambu">{{t.setup.account}}</a>
+        <a href="#look">{{t.look}}</a>
+        <a href="#files" data-only="bambu">{{t.files}}</a>
+      </nav>
+
+      <!-- Drucker: Typ, Suche, Angaben, Test -->
+      <form class="card form" id="printer" data-form="printer" aria-labelledby="h-printer" novalidate>
+        <div class="card-head">
+          <h3 id="h-printer">{{t.setup.printer}}</h3>
+          <span class="conn" data-conn><span class="dot"></span><span data-k="connection">–</span></span>
+        </div>
+
+        <fieldset class="choice">
+          <legend>{{t.setup.type}}</legend>
+          <label class="tile"><input type="radio" name="type" value="bambu"><b>Bambu Lab</b><span>{{t.setup.type.bambu}}</span></label>
+          <label class="tile"><input type="radio" name="type" value="moonraker"><b>Klipper</b><span>{{t.setup.type.moonraker}}</span></label>
+          <label class="tile"><input type="radio" name="type" value="demo"><b>Demo</b><span>{{t.setup.type.demo}}</span></label>
+        </fieldset>
+
+        <div class="find" data-not="demo">
+          <div class="find-head">
+            <div><b>{{t.setup.find}}</b><p class="hint">{{t.setup.findText}}</p></div>
+            <div class="find-run">
+              <label class="field field--inline"><span class="visually-hidden">{{t.setup.subnet}}</span><input name="subnet" placeholder="192.168.1" inputmode="decimal" autocomplete="off" aria-label="{{t.setup.subnet}}"></label>
+              <button class="btn btn--ghost" type="button" data-scan>{{t.setup.search}}</button>
+            </div>
+          </div>
+          <p class="msg" data-scan-msg></p>
+          <div class="found" data-found></div>
+        </div>
+
+        <div class="grid2">
+          <label class="field" data-not="demo">{{t.setup.ip}}<input name="host" placeholder="192.168.1.50" autocomplete="off"><span class="hint" data-only="moonraker">{{t.setup.ipKlipper}}</span></label>
+          <label class="field">{{t.setup.displayName}}<input name="name" maxlength="60" autocomplete="off"></label>
+          <label class="field" data-only="bambu">{{t.setup.model}}<select name="model"></select></label>
+          <label class="field" data-only="bambu">{{t.setup.serial}}<input name="serial" class="mono-input" autocomplete="off" spellcheck="false" maxlength="32"></label>
+          <label class="field" data-only="bambu">{{t.setup.accessCode}}<input name="code" class="mono-input" autocomplete="off" spellcheck="false" maxlength="32"><span class="hint" data-k="codeHint"></span></label>
+          <label class="field" data-only="moonraker">{{t.setup.apiKey}}<input name="apiKey" class="mono-input" autocomplete="off" spellcheck="false"><span class="hint" data-k="apiKeyHint">{{t.setup.apiKeyHint}}</span></label>
+        </div>
+
+        <details class="help" data-only="bambu">
+          <summary>{{t.setup.help}}</summary>
+          <ol>
+            <li>{{t.setup.help.1}}</li>
+            <li>{{t.setup.help.2}}</li>
+            <li>{{t.setup.help.3}}</li>
+          </ol>
+        </details>
+
+        <div class="test" data-test hidden></div>
+        <div class="actions">
+          <button class="btn" type="submit">{{t.setup.save}}</button>
+          <button class="btn btn--ghost" type="button" data-test-run data-not="demo">{{t.setup.test}}</button>
+          <span class="msg" data-msg></span>
+        </div>
+      </form>
+
+      <!-- Bambu-Konto (optional) -->
+      <section class="card form" id="account" data-only="bambu" aria-labelledby="h-account">
+        <div class="card-head"><h3 id="h-account">{{t.setup.account}}</h3><span class="tag">{{t.optional}}</span></div>
         <p>{{t.setup.accountText}}</p>
 
         <div class="connected" data-cloud-on hidden>
           <span class="tag"><span class="dot"></span>{{t.setup.connectedAs}} <b data-k="email"></b></span>
           <button class="btn btn--ghost" type="button" data-cloud-logout>{{t.setup.disconnect}}</button>
         </div>
+        <div class="found" data-devices></div>
 
         <form class="form" data-form="cloud" data-cloud-off>
           <div class="grid2">
@@ -73,23 +134,44 @@
         </form>
       </section>
 
-      <form class="card form" data-form="printer" aria-labelledby="h-printer">
-        <h3 id="h-printer">{{t.setup.printer}}</h3>
-        <p>{{t.setup.printerText}}</p>
-        <label class="field" data-devices hidden>{{t.setup.pick}}
-          <select name="device"></select>
-        </label>
+      <!-- Aussehen -->
+      <form class="card form" id="look" data-form="look" aria-labelledby="h-look">
+        <h3 id="h-look">{{t.look}}</h3>
+        <p>{{t.look.text}}</p>
         <div class="grid2">
-          <label class="field">{{t.setup.ip}}<input name="host" placeholder="192.168.1.50" autocomplete="off"></label>
-          <label class="field">{{t.setup.displayName}}<input name="name" placeholder="Bambu Lab A1" maxlength="60" autocomplete="off"></label>
-          <label class="field">{{t.setup.serial}}<input name="serial" class="mono-input" autocomplete="off" spellcheck="false"></label>
-          <label class="field">{{t.setup.accessCode}}<input name="code" class="mono-input" autocomplete="off" spellcheck="false"><span class="hint" data-k="codeHint"></span></label>
+          <label class="field">{{t.look.title}}<input name="title" maxlength="40" autocomplete="off" placeholder="Printwatch"></label>
+          <label class="field">{{t.look.lang}}
+            <select name="lang"><option value="auto">{{t.look.lang.auto}}</option><option value="en">English</option><option value="de">Deutsch</option></select>
+          </label>
         </div>
-        <dl class="kv"><dt>{{t.setup.connection}}</dt><dd data-k="connection">–</dd></dl>
-        <div class="actions"><button class="btn" type="submit">{{t.setup.save}}</button><span class="msg" data-msg></span></div>
+        <fieldset class="swatches">
+          <legend>{{t.look.accent}}</legend>
+          <label class="swatch swatch--blue"><input type="radio" name="accent" value="blue"><span class="visually-hidden">{{t.look.accent.blue}}</span></label>
+          <label class="swatch swatch--mint"><input type="radio" name="accent" value="mint"><span class="visually-hidden">{{t.look.accent.mint}}</span></label>
+          <label class="swatch swatch--amber"><input type="radio" name="accent" value="amber"><span class="visually-hidden">{{t.look.accent.amber}}</span></label>
+          <label class="swatch swatch--coral"><input type="radio" name="accent" value="coral"><span class="visually-hidden">{{t.look.accent.coral}}</span></label>
+          <label class="swatch swatch--violet"><input type="radio" name="accent" value="violet"><span class="visually-hidden">{{t.look.accent.violet}}</span></label>
+          <label class="swatch swatch--rose"><input type="radio" name="accent" value="rose"><span class="visually-hidden">{{t.look.accent.rose}}</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>{{t.look.theme}}</legend>
+          <div class="segmented">
+            <label><input type="radio" name="theme" value="dark"><span>{{t.look.theme.dark}}</span></label>
+            <label><input type="radio" name="theme" value="light"><span>{{t.look.theme.light}}</span></label>
+            <label><input type="radio" name="theme" value="auto"><span>{{t.look.theme.auto}}</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="checks">
+          <legend>{{t.look.show}}</legend>
+          <label class="check"><input type="checkbox" name="show" value="camera"><span>{{t.camera}}</span></label>
+          <label class="check"><input type="checkbox" name="show" value="temps"><span>{{t.look.temps}}</span></label>
+          <label class="check"><input type="checkbox" name="show" value="stats"><span>{{t.statistics}}</span></label>
+          <label class="check"><input type="checkbox" name="show" value="history"><span>{{t.history}}</span></label>
+        </fieldset>
+        <div class="actions"><button class="btn" type="submit">{{t.setup.save}}</button><a class="link-lg" href="/">{{t.look.open}}</a><span class="msg" data-msg></span></div>
       </form>
 
-      <section class="card" aria-labelledby="h-files">
+      <section class="card" id="files" data-only="bambu" aria-labelledby="h-files">
         <div class="files-head">
           <div><h3 id="h-files">{{t.files}}</h3><p>{{t.files.text}}</p></div>
           <button class="btn btn--ghost" type="button" data-files-load>{{t.files.load}}</button>

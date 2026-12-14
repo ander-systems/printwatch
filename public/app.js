@@ -87,7 +87,8 @@ async function loadHistory() {
 // Kamera: ein MJPEG-Stream, nur solange die Seite sichtbar ist (der Drucker erlaubt wenige Zuschauer)
 let cameraOn = false;
 function camera(f) {
-  cameraOn = Boolean(f.camera);
+  // in „Aussehen“ ausgeblendet → gar nicht erst verbinden (der Drucker erlaubt nur wenige Zuschauer)
+  cameraOn = Boolean(f.camera) && !(document.body.dataset.hide || '').split(' ').includes('camera');
   $('[data-camera]').hidden = !cameraOn;
   set('cameraNote', f.cameraNote ?? '');
   syncCamera();

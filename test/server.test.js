@@ -15,12 +15,12 @@ test('Seite, Sprache, /api/status, /api/public ohne Dateiname, SSE, Pfade', asyn
 
   assert.equal(await (await fetch(base + '/healthz')).text(), 'ok');
   const en = await (await fetch(base + '/', { headers: { 'accept-language': 'en-US' } })).text();
-  assert.match(en, /<html lang="en">/);
+  assert.match(en, /<html lang="en" data-theme="dark" data-accent="blue">/);
   assert.match(en, /<span class="splash-name">Printwatch<\/span>/, 'Startanimation mit App-Namen');
   assert.match(en, /Bambu &#60;A1&#62;/, 'Druckername escaped');
   assert.doesNotMatch(en, /\{\{|style="/, 'alles ersetzt, keine Inline-Styles');
   const de = await (await fetch(base + '/', { headers: { 'accept-language': 'de-DE,de;q=0.9' } })).text();
-  assert.match(de, /<html lang="de">/);
+  assert.match(de, /<html lang="de" /);
   assert.match(de, /Druckbett/);
 
   const s = await (await fetch(base + '/api/status')).json();
@@ -60,10 +60,41 @@ test('Seite, Sprache, /api/status, /api/public ohne Dateiname, SSE, Pfade', asyn
   const me = await (await fetch(base + '/api/setup', { headers: { cookie } })).json();
   assert.equal(me.loggedIn, true);
   assert.equal(me.config.type, 'demo');
-  assert.equal((await post('/api/setup/printer', { serial: 'SN 1' }, { cookie })).status, 400);
+  assert.equal((await post('/api/setup/printer', { type: 'bambu', serial: 'SN 1' }, { cookie })).status, 400);
   const saved = await (await post('/api/setup/printer', { serial: '01P00A000000001', host: '192.168.1.50', code: 'abcd1234', name: 'Werkstatt' }, { cookie })).json();
   assert.equal(saved.config.hasCode, true);
   assert.equal('code' in saved.config, false, 'Zugangscode wird nie ausgeliefert');
   assert.equal((await fetch(base + '/api/files')).status, 401);
   assert.equal((await fetch(base + '/ander.css')).status, 200);
+
+  // Auswahl fürs Formular, Netz-Vorschlag aus der aufgerufenen Adresse
+  assert.ok(me.options.models.includes('A1'));
+  assert.deepEqual(me.options.types, ['bambu', 'moonraker', 'demo']);
+
+  // Bambu mit Seriennummer: Modell wird aus der Seriennummer vorgeschlagen
+  const bambu = await (await post('/api/setup/printer', { type: 'bambu', serial: '03919A000000001', host: '192.168.1.50', name: 'Werkstatt' }, { cookie })).json();
+  assert.equal(bambu.config.type, 'bambu');
+  assert.equal(bambu.config.model, 'A1');
+  assert.equal(bambu.config.hasCode, true, 'leerer Zugangscode behält den gespeicherten');
+
+  // Suchen nur im Heimnetz
+  assert.equal((await post('/api/setup/scan', { subnet: '8.8.8' }, { cookie })).status, 400);
+  assert.equal((await post('/api/setup/scan', { subnet: '8.8.8.x' }, { cookie })).status, 400);
+  assert.equal((await post('/api/setup/scan', { subnet: '192.168.1' })).status, 401);
+
+  // Verbindung testen, ohne zu speichern
+  const tested = await (await post('/api/setup/test', { type: 'demo' }, { cookie })).json();
+  assert.equal(tested.lan.ok, true);
+  assert.equal((await (await fetch(base + '/api/setup', { headers: { cookie } })).json()).config.type, 'bambu', 'Test speichert nichts');
+
+  // Aussehen: Titel, Farbe, Design, Sprache, ausgeblendete Bereiche
+  const look = await (await post('/api/setup/look', { title: 'Werkstatt <3>', accent: 'mint', theme: 'light', lang: 'de', hide: ['history', 'quatsch'] }, { cookie })).json();
+  assert.deepEqual(look.config.look, { title: 'Werkstatt <3>', accent: 'mint', theme: 'light', lang: 'de', hide: ['history'] });
+  const styled = await (await fetch(base + '/', { headers: { 'accept-language': 'en-US' } })).text();
+  assert.match(styled, /<html lang="de" data-theme="light" data-accent="mint">/, 'Sprache fest auf Deutsch');
+  assert.match(styled, /data-hide="history"/);
+  assert.match(styled, /<span class="splash-name">Werkstatt &#60;3&#62;<\/span>/);
+  assert.equal((await (await fetch(base + '/api/status')).json()).app, 'Werkstatt <3>');
+  const odd = await (await post('/api/setup/look', { accent: 'neon', theme: 'x', lang: 'fr' }, { cookie })).json();
+  assert.deepEqual(odd.config.look, { title: '', accent: 'blue', theme: 'dark', lang: 'auto', hide: [] }, 'Unbekanntes → Standard');
 });

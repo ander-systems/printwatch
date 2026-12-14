@@ -10,7 +10,8 @@ import { cloudApi, CloudError } from './printer/cloud.js';
 import { bambuCamera, cameraSupport } from './printer/camera.js';
 import { bambuFiles, safePath } from './printer/files.js';
 import { Tracker } from './tracker.js';
-import { Config } from './config.js';
+import { Config, MODELS, SECTIONS, TYPES as PRINTER_TYPES } from './config.js';
+import { privatePrefix, scan, testPrinter, modelFromSerial } from './printer/discover.js';
 import { auth as makeAuth, sameOrigin } from './auth.js';
 import { TEXTS, pickLang } from './i18n.js';
 
@@ -21,6 +22,8 @@ const PORT = 8080;
 const POLL_MS = Number(process.env.POLL_MS) || 2000;
 const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 const NAME = process.env.APP_TITLE?.trim() || pkg.displayName || pkg.name;
+/** Titel aus „Aussehen“ – sonst der App-Name */
+const title = () => config.look().title || NAME;
 const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || '').replace(/\/$/, '');
 const log = (msg) => console.log(`${new Date().toISOString()} ${msg}`);
 
@@ -50,7 +53,7 @@ function setup() {
 setup();
 
 const snapshot = () => ({
-  app: NAME, version: pkg.version, printer: printerName, ...status, job: tracker.current, stats: tracker.stats(),
+  app: title(), version: pkg.version, printer: printerName, ...status, job: tracker.current, stats: tracker.stats(),
   features: { camera: Boolean(camera), cameraNote, setup: auth.enabled },
 });
 
@@ -135,10 +138,16 @@ async function body(req) {
 /** HTML-Seite mit Sprache, Namen und Texten füllen */
 async function page(file, lang) {
   const t = TEXTS[lang];
+  const look = config.look();
   const html = await readFile(join(PUBLIC, file), 'utf8');
   return html
     .replaceAll('{{lang}}', lang)
-    .replaceAll('{{name}}', esc(NAME))
+    .replaceAll('{{theme}}', look.theme)
+    .replaceAll('{{accent}}', look.accent)
+    .replaceAll('{{hide}}', look.hide.join(' '))
+    .replaceAll('{{colorScheme}}', look.theme === 'auto' ? 'dark light' : look.theme)
+    .replaceAll('{{themeColor}}', look.theme === 'light' ? '#F4F5F7' : '#15181D')
+    .replaceAll('{{name}}', esc(title()))
     .replaceAll('{{printer}}', esc(printerName))
     .replaceAll('{{version}}', esc(pkg.version))
     .replaceAll('{{i18n}}', esc(JSON.stringify(t)))
@@ -148,6 +157,11 @@ async function page(file, lang) {
 const SERIAL = /^[A-Z0-9]{6,32}$/i;
 const HOST = /^[\w.-]{1,253}(:\d{1,5})?$/;
 const CODE = /^[\w]{4,32}$/;
+const API_KEY = /^[\w-]{8,128}$/;
+let scanning = false;
+
+/** Vorschlag fürs Suchen: das Netz, über das die Seite gerade aufgerufen wird, sonst das des Druckers */
+const subnetHint = (req) => privatePrefix(String(req.headers.host ?? '').replace(/:\d+$/, '')) ?? privatePrefix(config.effective().host.replace(/:\d+$/, ''));
 
 /** Einrichtung: alles unter /api/setup außer status und login braucht die Anmeldung */
 async function setupApi(req, res, path) {
@@ -159,7 +173,11 @@ async function setupApi(req, res, path) {
     if (config.effective().cloud) {
       try { devices = deviceView(await cloudDevices()); } catch (e) { cloudError = e.message; }
     }
-    return json(res, { locked: false, loggedIn: true, config: config.view(), devices, cloudError, status: { state: status.state, source: status.source ?? null, reason: status.reason ?? null } });
+    return json(res, {
+      locked: false, loggedIn: true, config: config.view(), devices, cloudError,
+      status: { state: status.state, source: status.source ?? null, reason: status.reason ?? null },
+      options: { types: PRINTER_TYPES, models: MODELS, sections: SECTIONS, subnet: subnetHint(req) },
+    });
   }
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed.');
   if (!sameOrigin(req)) return fail(res, 403, 'Request from another site refused.');
@@ -196,19 +214,31 @@ async function setupApi(req, res, path) {
         deviceCache = { at: 0, list: null };
         setup();
         return json(res, { ok: true });
-      case '/api/setup/printer': {
-        const serial = String(b.serial ?? '').trim().toUpperCase();
-        const host = String(b.host ?? '').trim();
-        let code = String(b.code ?? '').trim();
-        const name = String(b.name ?? '').trim().slice(0, 60);
-        if (serial && !SERIAL.test(serial)) return fail(res, 400, 'The serial number looks wrong.');
-        if (host && !HOST.test(host)) return fail(res, 400, 'Enter the IP address like 192.168.1.50.');
-        if (code && !CODE.test(code)) return fail(res, 400, 'The access code looks wrong.');
-        let model = config.effective().model;
-        const device = (await cloudDevices().catch(() => [])).find((d) => d.serial === serial);
-        if (device) { model = device.model; if (!code && device.accessCode) code = device.accessCode; }
-        await config.save({ printer: { serial, host, name, model, ...(code ? { code } : {}) } });
+      case '/api/setup/printer':
+      case '/api/setup/test': {
+        const p = await printerInput(b);
+        if (p.error) return fail(res, 400, p.error);
+        if (path === '/api/setup/test') {
+          const current = config.effective();
+          const cfg = { ...current, ...p.value, code: p.value.code || current.code, apiKey: p.value.apiKey || current.apiKey };
+          return json(res, await testPrinter(cfg));
+        }
+        await config.save({ printer: p.value });
         setup();
+        return json(res, { ok: true, config: config.view() });
+      }
+      case '/api/setup/scan': {
+        // „192.168.1“, „192.168.1.x“ oder eine ganze Adresse – gesucht wird immer im /24
+        const prefix = privatePrefix(String(b.subnet ?? '').trim().split('.').slice(0, 3).join('.'));
+        if (!prefix) return fail(res, 400, 'Enter your home network like 192.168.1 – only home networks can be searched.');
+        if (scanning) return fail(res, 409, 'A search is already running.');
+        scanning = true;
+        try { return json(res, { subnet: prefix, printers: await scan(prefix) }); } finally { scanning = false; }
+      }
+      case '/api/setup/look': {
+        const hide = Array.isArray(b.hide) ? b.hide.map(String) : [];
+        await config.save({ look: { title: String(b.title ?? ''), accent: b.accent, theme: b.theme, lang: b.lang, hide } });
+        lastJson = '';
         return json(res, { ok: true, config: config.view() });
       }
     }
@@ -217,6 +247,27 @@ async function setupApi(req, res, path) {
     throw e;
   }
   return fail(res, 404, 'Not found.');
+}
+
+/** Formular „Drucker“ prüfen; leere Geheimnisse bedeuten „behalten“ */
+async function printerInput(b) {
+  const type = PRINTER_TYPES.includes(b.type) ? b.type : config.effective().type;
+  const serial = String(b.serial ?? '').trim().toUpperCase();
+  const host = String(b.host ?? '').trim();
+  let code = String(b.code ?? '').trim();
+  const apiKey = String(b.apiKey ?? '').trim();
+  const name = String(b.name ?? '').trim().slice(0, 60);
+  let model = MODELS.includes(b.model) ? b.model : '';
+  if (host && !HOST.test(host)) return { error: 'Enter the IP address like 192.168.1.50.' };
+  if (type === 'bambu') {
+    if (serial && !SERIAL.test(serial)) return { error: 'The serial number looks wrong – it has 15 letters and digits.' };
+    if (code && !CODE.test(code)) return { error: 'The access code looks wrong – it has 8 characters.' };
+    const device = (await cloudDevices().catch(() => [])).find((d) => d.serial === serial);
+    if (device) { model ||= device.model; if (!code && device.accessCode) code = device.accessCode; }
+    model ||= modelFromSerial(serial) ?? '';
+  }
+  if (type === 'moonraker' && apiKey && !API_KEY.test(apiKey)) return { error: 'The API key looks wrong.' };
+  return { value: { type, serial: type === 'bambu' ? serial : '', host, name, model: type === 'bambu' ? model : '', ...(code ? { code } : {}), ...(apiKey ? { apiKey } : {}) } };
 }
 
 /** Dateien auf dem Drucker – nur angemeldet */
@@ -294,7 +345,8 @@ const server = createServer(async (req, res) => {
       case '/':
       case '/index.html':
       case '/setup': {
-        const lang = pickLang(req.headers['accept-language']);
+        const forced = config.look().lang;
+        const lang = forced === 'auto' ? pickLang(req.headers['accept-language']) : forced;
         const file = url.pathname === '/setup' ? 'setup.html' : 'index.html';
         return send(res, 200, req.method === 'HEAD' ? '' : await page(file, lang), TYPES['.html'], { 'Cache-Control': 'no-cache', 'Content-Language': lang });
       }
@@ -320,7 +372,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => log(`${NAME} ${pkg.version} läuft auf Port ${PORT}${auth.enabled ? '' : ' – Einrichtung gesperrt (ADMIN_PASSWORD fehlt)'}`));
+server.listen(PORT, () => log(`${title()} ${pkg.version} läuft auf Port ${PORT}${auth.enabled ? '' : ' – Einrichtung gesperrt (ADMIN_PASSWORD fehlt)'}`));
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
     clearInterval(timer);

@@ -30,7 +30,7 @@ export function parseFrames(buf) {
 }
 
 export const cameraSupport = (model = '') =>
-  /x1/i.test(model) ? 'The X1 camera uses a different protocol and is not supported yet.' : null;
+  /x1|h2/i.test(model) ? 'The camera of this model uses a different protocol and is not supported yet.' : null;
 
 export function bambuCamera({ host, code, port = 6000, connect = tls.connect, idleMs = 15000 }) {
   const ip = hostOnly(host);

@@ -13,8 +13,20 @@ cp .env.example .env      # ADMIN_PASSWORD setzen
 docker compose up -d
 ```
 
-Dann `http://<server-ip>:8080/setup` öffnen, mit dem Admin-Passwort anmelden, Bambu-Konto verbinden und die IP des
-Druckers eintragen. Danach zeigt `http://<server-ip>:8080` alles live.
+Dann `http://<server-ip>:8080/setup` öffnen und mit dem Admin-Passwort anmelden. Dort alles grafisch, ohne `.env`:
+
+1. **Drucker wählen:** Bambu Lab, Klipper oder Demo.
+2. **Im Netzwerk suchen:** Printwatch findet Bambu-Lab- und Klipper-Drucker im Heimnetz und trägt IP, Seriennummer und
+   Modell ein. Oder die IP selbst eintragen.
+3. **Zugangscode eintragen** (Bambu: Display → Einstellungen → WLAN), auf **Verbindung testen** klicken, speichern.
+4. Optional das **Bambu-Konto** verbinden, damit die Bambu-App am Handy verbunden bleibt.
+5. Unter **Aussehen** Name, Akzentfarbe, Hell/Dunkel, Sprache und die sichtbaren Bereiche einstellen.
+
+Danach zeigt `http://<server-ip>:8080` alles live.
+
+Die Netzwerksuche klopft nur Adressen im eigenen Heimnetz ab (192.168.x, 10.x, 172.16–31.x) – jeweils die 254 Adressen
+des angegebenen Netzes, auf den Ports 8883 (Bambu) und 7125 (Moonraker). Bambu-Drucker erkennt sie am Zertifikat, das
+ihre Seriennummer trägt; einen Zugangscode braucht sie dafür nicht.
 
 Ohne Drucker ausprobieren: `PRINTER_TYPE=demo` – ein simulierter Drucker druckt endlos kleine Objekte.
 
