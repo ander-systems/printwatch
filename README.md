@@ -41,9 +41,9 @@ Die `compose.yml` nennt das Image `ghcr.io/ander-systems/printwatch:0.4` und hat
 Veröffentlichen (einmalig einrichten):
 
 1. Printwatch als eigenes Repository auf GitHub anlegen, z. B. `ander-systems/printwatch`, und diesen Ordner hochladen.
-2. Einen Versions-Tag pushen: `git tag v0.4.0 && git push --tags`.
+2. Einen Versions-Tag pushen: `git tag v0.4.1 && git push --tags`.
 3. Der Workflow `.github/workflows/publish.yml` testet, baut für amd64 und arm64 (Raspberry Pi) und veröffentlicht
-   `ghcr.io/<owner>/printwatch` mit den Tags `0.4.0`, `0.4` und `latest`.
+   `ghcr.io/<owner>/printwatch` mit den Tags `0.4.1`, `0.4` und `latest`.
 4. Auf GitHub unter *Packages → printwatch → Package settings* die Sichtbarkeit auf **Public** stellen, sonst kann
    niemand ohne Anmeldung ziehen.
 

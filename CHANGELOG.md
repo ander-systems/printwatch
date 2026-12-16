@@ -2,6 +2,9 @@
 
 Neueste Version oben. Eine Zeile pro Änderung.
 
+## 0.4.1
+- Punkteraster: Punkte unter dem Mauszeiger leuchten weniger hell.
+
 ## 0.4.0
 - Statistik neu: Zeitraum wählbar (7 Tage, 30 Tage, 12 Monate, alles) mit Drucken, Erfolgsquote, fehlgeschlagen, abgebrochen, Druckstunden, Auslastung, Durchschnitt und längstem Druck.
 - Verlauf als Diagramm nach Drucken oder Stunden, dazu Wochentage und die häufigsten Dateien.

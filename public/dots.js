@@ -6,7 +6,7 @@ const REST = 1; // Radius in Ruhe
 const PEAK = 4.5; // Radius direkt unter dem Zeiger
 const REACH = 150; // so weit wirkt der Zeiger
 const REST_ALPHA = 0.3;
-const PEAK_ALPHA = 0.85;
+const PEAK_ALPHA = 0.5;
 
 const canvas = document.createElement('canvas');
 canvas.className = 'dots';
