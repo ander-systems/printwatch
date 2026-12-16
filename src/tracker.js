@@ -3,7 +3,7 @@
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const MAX_JOBS = 500;
+const MAX_JOBS = 5000;
 const SAVE_EVERY_MS = 60_000;
 
 async function readJson(file, fallback) {

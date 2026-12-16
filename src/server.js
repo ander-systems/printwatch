@@ -10,6 +10,7 @@ import { cloudApi, CloudError } from './printer/cloud.js';
 import { bambuCamera, cameraSupport } from './printer/camera.js';
 import { bambuFiles, safePath } from './printer/files.js';
 import { Tracker } from './tracker.js';
+import { RANGES, csv, report } from './stats.js';
 import { Config, MODELS, SECTIONS, TYPES as PRINTER_TYPES } from './config.js';
 import { privatePrefix, scan, testPrinter, modelFromSerial } from './printer/discover.js';
 import { auth as makeAuth, sameOrigin } from './auth.js';
@@ -54,7 +55,7 @@ setup();
 
 const snapshot = () => ({
   app: title(), version: pkg.version, printer: printerName, ...status, job: tracker.current, stats: tracker.stats(),
-  features: { camera: Boolean(camera), cameraNote, setup: auth.enabled },
+  features: { type: cfg.type, camera: Boolean(camera), cameraNote, setup: auth.enabled },
 });
 
 async function poll() {
@@ -322,6 +323,12 @@ const server = createServer(async (req, res) => {
         return json(res, snapshot());
       case '/api/history':
         return json(res, { jobs: tracker.jobs.slice(0, Math.min(500, Number(url.searchParams.get('limit')) || 50)) });
+      case '/api/history.csv':
+        return send(res, 200, req.method === 'HEAD' ? '' : csv(tracker.jobs), 'text/csv; charset=utf-8', { 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="printwatch.csv"' });
+      case '/api/stats': {
+        const range = url.searchParams.get('range');
+        return json(res, report(tracker.jobs, RANGES.includes(range) ? range : '30d'));
+      }
       case '/api/public': {
         // Kurzfassung für die eigene Website: ohne Dateinamen, ohne Kamera, ohne Grund für offline
         const { state, progress, layer, remainingS } = status;

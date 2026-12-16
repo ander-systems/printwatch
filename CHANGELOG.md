@@ -2,6 +2,13 @@
 
 Neueste Version oben. Eine Zeile pro Änderung.
 
+## 0.4.0
+- Statistik neu: Zeitraum wählbar (7 Tage, 30 Tage, 12 Monate, alles) mit Drucken, Erfolgsquote, fehlgeschlagen, abgebrochen, Druckstunden, Auslastung, Durchschnitt und längstem Druck.
+- Verlauf als Diagramm nach Drucken oder Stunden, dazu Wochentage und die häufigsten Dateien.
+- Verlauf als CSV herunterladen; gespeichert werden bis zu 5000 statt 500 Drucke.
+- Punkteraster im Hintergrund, das auf den Mauszeiger reagiert (unter „Aussehen“ abschaltbar).
+- Verlaufstabelle passt auf schmale Displays.
+
 ## 0.3.0
 - Einrichtung neu: Druckertyp als Auswahl (Bambu Lab, Klipper, Demo), alles ohne `.env` einstellbar.
 - Drucker im Heimnetz suchen: findet Bambu Lab (Seriennummer und Modell aus dem Zertifikat) und Klipper/Moonraker.

@@ -11,7 +11,7 @@ export const ACCENTS = ['blue', 'mint', 'amber', 'coral', 'violet', 'rose'];
 export const THEMES = ['dark', 'light', 'auto'];
 export const LANGS = ['auto', 'en', 'de'];
 /** Bereiche des Dashboards, die man ausblenden kann */
-export const SECTIONS = ['camera', 'temps', 'stats', 'history'];
+export const SECTIONS = ['camera', 'temps', 'stats', 'history', 'dots'];
 /** Bambu-Modelle zur Auswahl (die Kamera hängt am Modell) */
 export const MODELS = ['A1 mini', 'A1', 'P1P', 'P1S', 'X1C', 'X1E', 'H2D'];
 

@@ -33,6 +33,7 @@ function render(s) {
   set('via', s.source ? t(`via.${s.source}`) : '');
   $('[data-setup-link]').hidden = !s.features?.setup;
   camera(s.features ?? {});
+  $('[data-bambu]').hidden = s.features?.type !== 'bambu';
   set('lead', s.state === 'offline' ? s.reason || t('lead.offline') : active ? '' : t('lead.idle'));
 
   $('[data-job]').hidden = !active;
@@ -54,12 +55,12 @@ function render(s) {
     bar($(`[data-temp="${k}"]`), tp.target ? tp.current / tp.target : 0);
   }
 
-  set('prints', String(s.stats.prints));
-  set('hours', String(s.stats.hours).replace('.', lang === 'de' ? ',' : '.'));
-  set('success', s.stats.successRate != null ? `${s.stats.successRate} %` : '–');
-
   const key = `${s.stats.prints}|${s.stats.last?.finishedAt ?? ''}`;
-  if (key !== lastHistoryKey) { lastHistoryKey = key; loadHistory(); }
+  if (key !== lastHistoryKey) {
+    lastHistoryKey = key;
+    loadHistory();
+    document.dispatchEvent(new Event('printwatch:history')); // → stats.js
+  }
 }
 
 async function loadHistory() {

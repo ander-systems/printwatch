@@ -11,8 +11,9 @@
   <link rel="stylesheet" href="ander.css">
   <link rel="stylesheet" href="app.css">
   <script type="module" src="setup.js"></script>
+  <script type="module" src="dots.js"></script>
 </head>
-<body class="with-splash" data-i18n="{{i18n}}">
+<body class="with-splash" data-i18n="{{i18n}}" data-hide="{{hide}}">
   <!-- Startanimation (nur Apps): Layer-A baut sich auf, dann blendet die Fläche aus. Siehe BLUEPRINT.md -->
   <div class="splash" aria-hidden="true">
     <svg class="splash-mark" viewBox="0 0 120 120"><rect class="l7" x="50" y="20" width="20" height="6" rx="3" fill="#9FD3F5"/><rect class="l6" x="44" y="30" width="32" height="6" rx="3" fill="#F2F4F7"/><rect class="l5" x="38" y="40" width="16" height="6" rx="3" fill="#F2F4F7"/><rect class="l5" x="66" y="40" width="16" height="6" rx="3" fill="#F2F4F7"/><rect class="l4" x="32" y="50" width="18" height="6" rx="3" fill="#F2F4F7"/><rect class="l4" x="70" y="50" width="18" height="6" rx="3" fill="#F2F4F7"/><rect class="l3" x="26" y="60" width="68" height="6" rx="3" fill="#F2F4F7"/><rect class="l2" x="20" y="70" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l2" x="78" y="70" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l1" x="14" y="80" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l1" x="84" y="80" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l0" x="8" y="90" width="22" height="6" rx="3" fill="#F2F4F7"/><rect class="l0" x="90" y="90" width="22" height="6" rx="3" fill="#F2F4F7"/></svg>
@@ -167,6 +168,7 @@
           <label class="check"><input type="checkbox" name="show" value="temps"><span>{{t.look.temps}}</span></label>
           <label class="check"><input type="checkbox" name="show" value="stats"><span>{{t.statistics}}</span></label>
           <label class="check"><input type="checkbox" name="show" value="history"><span>{{t.history}}</span></label>
+          <label class="check"><input type="checkbox" name="show" value="dots"><span>{{t.look.dots}}</span></label>
         </fieldset>
         <div class="actions"><button class="btn" type="submit">{{t.setup.save}}</button><a class="link-lg" href="/">{{t.look.open}}</a><span class="msg" data-msg></span></div>
       </form>

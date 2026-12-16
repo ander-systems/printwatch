@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="ander.css">
   <link rel="stylesheet" href="app.css">
   <script type="module" src="app.js"></script>
+  <script type="module" src="stats.js"></script>
+  <script type="module" src="dots.js"></script>
 </head>
 <body class="with-splash" data-i18n="{{i18n}}" data-hide="{{hide}}">
   <!-- Startanimation (nur Apps): Layer-A baut sich auf, dann blendet die Fläche aus. Siehe BLUEPRINT.md -->
@@ -78,12 +80,58 @@
     </section>
 
     <section id="statistics" class="section sec-stats">
-      <h2 class="h2">{{t.statistics}}.</h2>
-      <div class="grid">
-        <div class="card stat"><b data-k="prints">–</b><span>{{t.prints}}</span></div>
-        <div class="card stat"><b data-k="hours">–</b><span>{{t.hours}}</span></div>
-        <div class="card stat"><b data-k="success">–</b><span>{{t.success}}</span></div>
+      <div class="stats-head">
+        <h2 class="h2">{{t.statistics}}.</h2>
+        <fieldset class="segmented" data-range>
+          <legend class="visually-hidden">{{t.range}}</legend>
+          <label><input type="radio" name="range" value="7d"><span>{{t.range.7d}}</span></label>
+          <label><input type="radio" name="range" value="30d" checked><span>{{t.range.30d}}</span></label>
+          <label><input type="radio" name="range" value="12m"><span>{{t.range.12m}}</span></label>
+          <label><input type="radio" name="range" value="all"><span>{{t.range.all}}</span></label>
+        </fieldset>
       </div>
+
+      <dl class="card figures">
+        <div><dt>{{t.st.total}}</dt><dd data-k="st.total">–</dd><dd class="sub" data-k="st.layers"></dd></div>
+        <div><dt>{{t.success}}</dt><dd data-k="st.success">–</dd></div>
+        <div><dt>{{t.result.failed}}</dt><dd data-k="st.failed">–</dd></div>
+        <div><dt>{{t.result.cancelled}}</dt><dd data-k="st.cancelled">–</dd></div>
+        <div><dt>{{t.hours}}</dt><dd data-k="st.hours">–</dd><dd class="sub" data-k="st.lost"></dd></div>
+        <div><dt>{{t.st.use}}</dt><dd data-k="st.use">–</dd></div>
+        <div><dt>{{t.st.avg}}</dt><dd data-k="st.avg">–</dd></div>
+        <div><dt>{{t.st.longest}}</dt><dd data-k="st.longest">–</dd><dd class="sub" data-k="st.longestFile"></dd></div>
+      </dl>
+
+      <p class="card muted" data-stats-empty hidden>{{t.st.empty}}</p>
+      <div class="stats-detail" data-stats-detail hidden>
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>{{t.st.over}}</h3>
+            <fieldset class="segmented segmented--sm" data-measure>
+              <legend class="visually-hidden">{{t.st.measure}}</legend>
+              <label><input type="radio" name="measure" value="prints" checked><span>{{t.st.total}}</span></label>
+              <label><input type="radio" name="measure" value="hours"><span>{{t.st.byHours}}</span></label>
+            </fieldset>
+          </div>
+          <ul class="legend">
+            <li class="s-finished">{{t.result.finished}}</li><li class="s-failed">{{t.result.failed}}</li><li class="s-cancelled">{{t.result.cancelled}}</li>
+          </ul>
+          <div class="chart" data-chart aria-hidden="true">
+            <div class="chart-grid" data-grid></div>
+            <div class="chart-cols" data-cols></div>
+            <div class="chart-tip" data-tip hidden></div>
+          </div>
+          <details class="chart-table">
+            <summary>{{t.st.table}}</summary>
+            <div class="table-wrap"><table class="table"><thead><tr><th>{{t.st.period}}</th><th>{{t.result.finished}}</th><th>{{t.result.failed}}</th><th>{{t.result.cancelled}}</th><th>{{t.hours}}</th></tr></thead><tbody data-table></tbody></table></div>
+          </details>
+        </div>
+        <div class="grid grid--2">
+          <div class="card"><h3>{{t.st.weekdays}}</h3><ul class="hbars" data-weekdays></ul></div>
+          <div class="card"><h3>{{t.st.files}}</h3><ul class="hbars hbars--files" data-files></ul></div>
+        </div>
+      </div>
+      <p class="hint stats-note">{{t.st.note}} <span data-bambu hidden>{{t.st.bambu}}</span> <a href="/api/history.csv" download>{{t.st.csv}}</a></p>
     </section>
 
     <section id="history" class="section sec-history">

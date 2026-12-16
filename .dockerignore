@@ -8,3 +8,4 @@ test
 data
 compose.yml
 .env.example
+dev
